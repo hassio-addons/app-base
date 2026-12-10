@@ -1,4 +1,4 @@
-ARG BUILD_FROM=alpine:3.24.4
+ARG BUILD_FROM=alpine:3.25.0
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
