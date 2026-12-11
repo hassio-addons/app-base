@@ -78,6 +78,12 @@
       "automerge": true
     },
     {
+      "groupName": "OpenSSL",
+      "matchDatasources": ["apk"],
+      "automerge": true,
+      "matchPackageNames": ["libcrypto3", "libssl3"]
+    },
+    {
       "groupName": "Alpine base image",
       "matchDatasources": ["docker"]
     },
