@@ -1,4 +1,4 @@
-ARG BUILD_FROM=alpine:3.24.4
+ARG BUILD_FROM=alpine:3.25.0
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
@@ -39,11 +39,11 @@ RUN \
     && apk add --no-cache \
         libcrypto3=3.5.10-r0 \
         libssl3=3.5.10-r0 \
-        musl-utils=1.2.6-r3 \
-        musl=1.2.6-r3 \
+        musl-utils=1.2.6-r7 \
+        musl=1.2.6-r7 \
     \
     && apk add --no-cache \
-        bash=5.3.9-r1 \
+        bash=5.3.9-r2 \
         curl=8.23.0-r0 \
         jq=1.8.2-r0 \
         tzdata=2026f-r0 \
