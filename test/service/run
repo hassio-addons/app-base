@@ -1,0 +1,34 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community App: Base Images
+# A service that behaves as told by the BEHAVIOR environment variable
+# ==============================================================================
+if [[ "${BEHAVIOR}" == "ignore-stop" ]]; then
+    # Ends with an error if it's asked to stop, like Java does
+    trap 'exit 143' TERM
+fi
+
+bashio::log.info "Started, using log level ${LOG_LEVEL:-default}"
+
+# Only misbehave the first time
+if [[ -f /tmp/started ]]; then
+    exec sleep infinity
+fi
+touch /tmp/started
+
+case "${BEHAVIOR}" in
+    ignore-stop)
+        while true; do sleep 0.1; done
+        ;;
+    crash)
+        sleep 1
+        exit 7
+        ;;
+    killed)
+        kill -SEGV "$$"
+        ;;
+    *)
+        exec sleep infinity
+        ;;
+esac

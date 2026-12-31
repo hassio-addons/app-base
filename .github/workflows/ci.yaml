@@ -10,12 +10,35 @@ on:
       - synchronize
   workflow_dispatch:
 
-permissions:
-  actions: read
-  contents: read
-  packages: read
-  security-events: write
+permissions: {}
 
 jobs:
   workflows:
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
     uses: hassio-addons/workflows/.github/workflows/base-ci.yaml@3911797ba8b1d5a7334a6aa56ef3d816122b5925 # v6.0.0
+
+  test:
+    name: Test ${{ matrix.architecture }}
+    runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: ["aarch64", "amd64"]
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 👷 Build the image
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+        run: docker build --build-arg "BUILD_ARCH=${ARCHITECTURE}" --tag test-base base
+      - name: 🚀 Run the tests
+        run: python3 test/test.py test-base

@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["helpers:pinGitHubActionDigests"],
-  "schedule": ["before 2am"],
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
   "rebaseWhen": "behind-base-branch",
   "dependencyDashboard": {
     "enabled": true
@@ -15,7 +16,7 @@
       "managerFilePatterns": ["//Dockerfile$/"],
       "matchStringsStrategy": "any",
       "matchStrings": [
-        "ARG BUILD_FROM=(?<depName>.*?):(?<currentValue>.*?)\\s+"
+        "ARG BUILD_FROM=(?<depName>.*?):(?<currentValue>[^\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\\s+"
       ],
       "datasourceTemplate": "docker"
     },
@@ -55,7 +56,7 @@
       "managerFilePatterns": ["//Dockerfile$/"],
       "matchStringsStrategy": "any",
       "matchStrings": [
-        "(?:^|\r\n|\r|\n|$)\\s+(?<packageName>[a-z0-9-]+)=(?<currentValue>[a-z0-9-_.]+)\\s*"
+        "(?:^|\r\n|\r|\n|$)\\s+(?<packageName>[a-z0-9-_]+)=(?<currentValue>[a-z0-9-_.]+)\\s*"
       ],
       "versioningTemplate": "loose",
       "datasourceTemplate": "apk"
@@ -83,13 +84,25 @@
       "matchPackageNames": ["libcrypto3", "libssl3"]
     },
     {
+      "groupName": "BusyBox",
+      "matchDatasources": ["apk"],
+      "automerge": true,
+      "matchPackageNames": ["busybox", "busybox-binsh", "ssl_client"]
+    },
+    {
+      "groupName": "APK tools",
+      "matchDatasources": ["apk"],
+      "automerge": true,
+      "matchPackageNames": ["apk-tools", "libapk"]
+    },
+    {
       "groupName": "Alpine base image",
       "matchDatasources": ["docker"]
     },
     {
       "groupName": "Alpine base image",
       "matchDatasources": ["docker"],
-      "matchUpdateTypes": ["patch"],
+      "matchUpdateTypes": ["patch", "digest"],
       "automerge": true
     }
   ]

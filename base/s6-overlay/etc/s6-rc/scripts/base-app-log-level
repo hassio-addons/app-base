@@ -6,11 +6,16 @@
 # ==============================================================================
 declare log_level
 
+# Without a Supervisor, there is nothing to ask
+if [[ -z "${SUPERVISOR_SOCKET:-}${SUPERVISOR_TOKEN:-}" ]]; then
+    exit 0
+fi
+
 # Check if the log level configuration option exists
 if bashio::config.exists log_level; then
 
     # Find the matching LOG_LEVEL
-    log_level=$(bashio::string.lower "$(bashio::config log_level)") 
+    log_level=$(bashio::string.lower "$(bashio::config log_level)")
     case "${log_level}" in
         all)
             log_level="${__BASHIO_LOG_LEVEL_ALL}"
@@ -44,6 +49,6 @@ if bashio::config.exists log_level; then
     esac
 
     # Save determined log level so S6 can pick it up later
-    echo -n "${log_level}" > /var/run/s6/container_environment/LOG_LEVEL
+    echo "${log_level}" > /var/run/s6/container_environment/LOG_LEVEL
     bashio::log.blue "Log level is set to ${__BASHIO_LOG_LEVELS[$log_level]}"
 fi
