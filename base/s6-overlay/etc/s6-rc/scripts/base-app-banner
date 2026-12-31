@@ -4,6 +4,11 @@
 # Home Assistant Community App: Base Images
 # Displays a simple app banner on startup
 # ==============================================================================
+# Without a Supervisor, there is nothing to ask
+if [[ -z "${SUPERVISOR_SOCKET:-}${SUPERVISOR_TOKEN:-}" ]]; then
+    exit 0
+fi
+
 if bashio::supervisor.ping; then
     bashio::log.blue \
         '-----------------------------------------------------------'
