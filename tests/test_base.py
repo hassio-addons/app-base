@@ -1,8 +1,20 @@
 """Tests for the base image, by running a small app that uses it."""
 
+import subprocess
 import time
 
-from pytest_homeassistant_app import App, StartApp
+from pytest_homeassistant_app import App, StartApp, wait_until
+
+
+def docker(*arguments: str) -> str:
+    """Run Docker, and return what it says."""
+    return subprocess.run(
+        ["docker", *arguments],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    ).stdout.strip()
 
 
 async def test_stops(start_app: StartApp) -> None:
@@ -62,6 +74,31 @@ async def test_uses_the_supervisor(start_app: StartApp) -> None:
     assert "App version: 1.0.0" in logs
     assert "Log level is set to DEBUG" in logs
     assert "using log level 6" in logs
+
+
+async def test_works_without_a_supervisor(app_image: str) -> None:
+    """The image also starts and stops on its own, without any errors."""
+    # The plugin always has a Supervisor, so this one starts without the plugin
+    name = docker("run", "--detach", app_image)
+    try:
+
+        async def started() -> bool:
+            return "Started" in docker("logs", name)
+
+        await wait_until(
+            started, lambda: f"Not started:\n{docker('logs', name)}", timeout=30
+        )
+
+        start = time.monotonic()
+        docker("stop", "--time=20", name)
+        assert time.monotonic() - start < 3
+        logs = docker("logs", name).splitlines()
+        assert docker("inspect", "--format={{.State.ExitCode}}", name) == "0", logs
+        assert len(logs) == 2, logs
+        assert "using log level default" in logs[0]
+        assert "Service service stopped" in logs[1]
+    finally:
+        docker("rm", "--force", name)
 
 
 async def test_has_tools(shared_app: App) -> None:

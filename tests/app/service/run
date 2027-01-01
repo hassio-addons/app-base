@@ -4,7 +4,10 @@
 # Home Assistant Community App: Base Images
 # A service that behaves as told by the option `behavior`
 # ==============================================================================
-behavior=$(bashio::config "behavior")
+behavior=""
+if [[ -n "${SUPERVISOR_SOCKET:-}${SUPERVISOR_TOKEN:-}" ]]; then
+    behavior=$(bashio::config "behavior")
+fi
 
 if [[ "${behavior}" == "ignore-stop" ]]; then
     # Ends with an error if it's asked to stop, like Java does
