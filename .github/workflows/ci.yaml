@@ -41,7 +41,7 @@ jobs:
           ARCHITECTURE: ${{ matrix.architecture }}
         run: docker build --build-arg "BUILD_ARCH=${ARCHITECTURE}" --tag test-base base
       - name: 🚀 Run the tests
-        uses: frenck/pytest-homeassistant-app@e6d8f575499bc4f88343cd8242dc1142b4364f43 # v0.1.0
+        uses: frenck/pytest-homeassistant-app@v0.1.0
         with:
           app: tests/app
           base: test-base
