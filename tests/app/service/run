@@ -2,9 +2,14 @@
 # shellcheck shell=bash
 # ==============================================================================
 # Home Assistant Community App: Base Images
-# A service that behaves as told by the BEHAVIOR environment variable
+# A service that behaves as told by the option `behavior`
 # ==============================================================================
-if [[ "${BEHAVIOR}" == "ignore-stop" ]]; then
+behavior=""
+if [[ -n "${SUPERVISOR_SOCKET:-}${SUPERVISOR_TOKEN:-}" ]]; then
+    behavior=$(bashio::config "behavior")
+fi
+
+if [[ "${behavior}" == "ignore-stop" ]]; then
     # Ends with an error if it's asked to stop, like Java does
     trap 'exit 143' TERM
 fi
@@ -17,7 +22,7 @@ if [[ -f /tmp/started ]]; then
 fi
 touch /tmp/started
 
-case "${BEHAVIOR}" in
+case "${behavior}" in
     ignore-stop)
         while true; do sleep 0.1; done
         ;;

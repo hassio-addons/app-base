@@ -5,6 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
+        - 'frenck/pytest-homeassistant-app@v0.1.0'
     '.github/workflows/deploy.yaml': []
     '.github/workflows/labels.yaml': []
     '.github/workflows/pr-labels.yaml': []
@@ -15,3 +16,15 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951':
+        ref: 'v10.4.2'
+        commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
+        owner_id: 115962839
+        repo_id: 846733598
+    'frenck/pytest-homeassistant-app@v0.1.0':
+        ref: 'v0.1.0'
+        commit: 'sha1-e6d8f575499bc4f88343cd8242dc1142b4364f43'
+        owner_id: 195327
+        repo_id: 1520521021
+        uses:
+            - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'

@@ -1,0 +1,14 @@
+---
+name: Test app
+version: 1.0.0
+slug: test
+description: An app to test the base image with
+arch:
+  - aarch64
+  - amd64
+init: false
+options:
+  log_level: info
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)
+  behavior: list(crash|ignore-stop|killed)?
